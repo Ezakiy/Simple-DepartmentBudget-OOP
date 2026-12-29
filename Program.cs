@@ -1,7 +1,4 @@
-﻿/*
-    Simple DepartmentBudget, transfer between departments and manage balances using and improving my basics of OOP.
-*/
-using System.Text;
+﻿using System.Text;
 
 class DepartmentBudget
 {
@@ -29,13 +26,21 @@ class DepartmentBudget
     }
 
     // Criar um método para fazer transferências.
-    public double TransferTo(DepartmentBudget sender, DepartmentBudget destination, double amount)
+    public double TransferTo(DepartmentBudget destination, double amount)
     {
-        // Preciso de saber para que departamento estou a transaferir o dinheiro e depois sim fazer o cálculo.
-        // Sender e Destination ajuda-me no main, preciso de fazer o cálculo agora.
-        sender.Balance = sender.Balance - amount;
+        // Throw Arguments, validations.
+        // -- Se a quantidade for <= 0 então avisamos ao utilizador que ele tem que enviar um valor acima de zero
+        if(amount <= 0) throw new InvalidOperationException
+                ("\nQuantidade tem de ser maior que zero.");
+
+        // Verificar se temos _balance suficiente para enviar aquele amount.
+        if (amount > Balance) throw new InvalidOperationException
+                ($"\nNão possui dinheiro suficiente para enviar {amount}€. Saldo total {Name}: {_balance}€");
+
+        Balance = Balance - amount;
         destination.Balance = destination.Balance + amount;
-        return sender.Balance;
+
+        return Balance;
     }
 }
 
@@ -50,16 +55,12 @@ class Program
 
         // Criar 2 departamentos,
         DepartmentBudget marketingDepartment = new DepartmentBudget("Marketing", annualLimit: 25000);
-        DepartmentBudget engineeringDepartment = new DepartmentBudget("Engineering");
-
-        // Colocar o saldo válido em um e noutro não para ver o que dá.
-        marketingDepartment.Balance = 24723;
-        engineeringDepartment.Balance = 10000;
+        DepartmentBudget engineeringDepartment = new DepartmentBudget("Engineering", annualLimit: 25000);
 
         try
         {
-            engineeringDepartment.Balance = 10000;
-            marketingDepartment.Balance = 24723;
+            marketingDepartment.Balance = 5000;
+            engineeringDepartment.Balance = 10000;  
         }
         catch (ArgumentOutOfRangeException arg)
         {
@@ -68,7 +69,7 @@ class Program
 
         do
         {
-            Console.WriteLine("Para quem deseja efetuar uma transferência?");
+            Console.WriteLine("\nPara quem deseja efetuar uma transferência?");
             Console.WriteLine("\n1 - Transferir para Marketing");
             Console.WriteLine("2 - Transferir para Engineering");
             Console.WriteLine("3 - Consultar Saldo de Marketing");
@@ -80,22 +81,56 @@ class Program
             // Criar uma simulação de transferência de dinheiro do marketing para engineering, vice-versa.
             switch (option)
             {
-                case 1:
+                case 1: // Fazer um try catch neste case
                     Console.WriteLine($"\nQual o valor da transferência?");
                     transferedAmount = double.Parse(Console.ReadLine()!);
-                    engineeringDepartment.TransferTo(engineeringDepartment, marketingDepartment, transferedAmount);
+
+                    try
+                    {
+                        engineeringDepartment.TransferTo(marketingDepartment, transferedAmount);
+                        Console.WriteLine("Transferência concluída.");
+                    }
+                    catch (InvalidOperationException arg)
+                    {
+                        Console.WriteLine(arg.Message);
+                    }
+                    Console.WriteLine("\nCarrega numa tecla para continuar...");
+                    Console.ReadKey(true);
+                    Console.Clear();
                     break;
-                case 2:
+
+                case 2: // Fazer um try catch neste case
                     Console.WriteLine($"\nQual o valor da transferência?");
                     transferedAmount = double.Parse(Console.ReadLine()!);
-                    marketingDepartment.TransferTo(marketingDepartment, engineeringDepartment, transferedAmount);
+
+                    try
+                    {
+                        marketingDepartment.TransferTo(engineeringDepartment, transferedAmount);
+                        Console.WriteLine("Transferência concluída.");
+                    }
+                    catch (InvalidOperationException arg)
+                    {
+                        Console.WriteLine(arg.Message);
+                    }
+                    Console.WriteLine("\nCarrega numa tecla para continuar...");
+                    Console.ReadKey(true);
+                    Console.Clear();
                     break;
+
                 case 3:
                     Console.WriteLine($"Saldo do {marketingDepartment.Name}: {marketingDepartment.Balance}");
+                    Console.WriteLine("\nCarrega numa tecla para continuar...");
+                    Console.ReadKey(true);
+                    Console.Clear();
                     break;
+
                 case 4:
                     Console.WriteLine($"Saldo do {engineeringDepartment.Name}: {engineeringDepartment.Balance}");
+                    Console.WriteLine("\nCarrega numa tecla para continuar...");
+                    Console.ReadKey(true);
+                    Console.Clear();
                     break;
+
                 case 0:
                     Console.WriteLine("A sair...");
                     Environment.Exit(0);
@@ -103,8 +138,12 @@ class Program
 
                 default:
                     Console.WriteLine("Insira apenas as opções existentes.");
+                    Console.WriteLine("\nCarrega numa tecla para continuar...");
+                    Console.ReadKey(true);
+                    Console.Clear();
                     break;
             }
+
         } while (option != 0);
     }
 }
